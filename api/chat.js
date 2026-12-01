@@ -238,7 +238,7 @@ export default async function handler(req) {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
       max_tokens: 2048,
       system: SYSTEM_PROMPT,
       messages: recentMessages,
@@ -254,7 +254,8 @@ export default async function handler(req) {
   }
 
   const data = await anthropicResponse.json();
-  const reply = (data.content && data.content[0] && data.content[0].text) ? data.content[0].text : 'Sorry, try again.';
+  const textBlock = (data.content || []).find(c => c.type === 'text' && c.text);
+  const reply = textBlock ? textBlock.text : 'Sorry, try again.';
 
   return new Response(JSON.stringify({ reply }), {
     headers: {
